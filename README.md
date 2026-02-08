@@ -2,10 +2,10 @@
 
 This project is a real-time queue ticket system built with Node.js and Express using a microservice architecture. The system consists of the following components:
 
-**API Gateway:** entry point for all HTTP requests
-**Patients (port 8001):** serves the patient web interface
-**Receptionist (port 8002):** serves the receptionist web interface
-**Server (port 8003):** WebSocket server responsible for queue logic and real-time updates
+- **API Gateway:** entry point for all HTTP requests
+- **Patients (port 8001):** serves the patient web interface
+- **Receptionist (port 8002):** serves the receptionist web interface
+- **Server (port 8003):** WebSocket server responsible for queue logic and real-time updates
 
 The server microservice uses WebSockets to support event-driven, real-time communication
 
