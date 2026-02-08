@@ -6,6 +6,52 @@
   </head>
   <body>
     <h1><%= title %></h1>
-    <p>Welcome to <%= title %></p>
+
+    <p>Please take a number</p>
+    <h2 id="currentNumber">...</h2>
+
+    <button id="takeNumberBtn" disabled>Take a number</button>
+
+    <p>Your Number:</p>
+    <h2 id="yourNumber">...</h2>
+
+    <p id="status"></p>
+
+    <script>
+      const currentNumberEl = document.getElementById('currentNumber');
+      const yourNumberEl = document.getElementById('yourNumber');
+      const takeNumberBtn = document.getElementById('takeNumberBtn');
+      const statusEl = document.getElementById('status');
+
+      let currentNumber = null;
+      let yourNumber = null;
+
+     const ws = new WebSocket("ws://localhost:8003");
+
+     ws.onmessage = (event) => {
+      const msg = JSON.parse(event.data);
+
+      if (msg.type === "currentNumber") {
+        currentNumber = msg.number;
+        currentNumberEl.textContent = currentNumber;
+        takeNumberBtn.disabled = (yourNumber !== null);
+      }
+
+      if (msg.type === "numberTaken") {
+        yourNumber = msg.ticket.ticketNumber;
+        yourNumberEl.textContent = yourNumber;
+        takeNumberBtn.disabled = true;
+        statusEl.textContent = "Your numeber is " + yourNumber;
+      }
+     };
+
+     takeNumberBtn.onclick = () => {
+      ws.send(JSON.stringify({
+        type: "takeNumber",
+        number: currentNumber
+      }));
+     };
+
+    </script>
   </body>
 </html>

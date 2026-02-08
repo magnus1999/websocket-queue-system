@@ -1,23 +1,56 @@
-[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/9y2fjMzD)
+# Queing System using Microservices and WebSockets
 
-![](http://images.restapi.co.za/pvt/Noroff-64.png)
-# Noroff
-## Back-end Development Year 2
-### JIP - Course Assignment
+This project is a real-time queue ticket system built with Node.js and Express using a microservice architecture. The system consists of the following components:
 
-Startup code for Noroff back-end development 2 - JIP - Course assignment.
+**API Gateway:** entry point for all HTTP requests
+**Patients (port 8001):** serves the patient web interface
+**Receptionist (port 8002):** serves the receptionist web interface
+**Server (port 8003):** WebSocket server responsible for queue logic and real-time updates
 
-Instruction for the course assignment is in Noroff's LMS (Moodle) system.
-[https://lms.noroff.no](https://lms.noroff.no)
+The server microservice uses WebSockets to support event-driven, real-time communication
 
-![](http://images.restapi.co.za/pvt/important.png)
 
-You will not be able to make any submission after the deadline of the course assignment. Make sure to make all your commit **BEFORE** the deadline.
 
-![](http://images.restapi.co.za/pvt/help_small.png)
+## Microservice architecture
 
-If you are unsure of any instructions for the course assignment, contact your teacher on **Microsoft Teams**.
+All client requests go through an **API Gateway**, which routes incoming requests to the appropriate microservice. This provides a single entry point and keeps the system structure clear.
 
-**REMEMBER** Your Moodle LMS submission must have your repository link **AND** your Github username in the text file.
+- The **API Gateway** redirects requests to either the patients or receptionist service
 
----
+- The **server microservice** manages the queue state and current ticket number
+
+- The **patients** and **receptionist** microservices serve seperate front-end views and communicate with the server through WebSockets from the browser
+
+
+
+## Data structure choice
+
+The queue is implemented using a **FIFO (First in, First out)** data structure.
+
+- When a patient takes a number, it is added to the end of the queue
+
+- When the receptionist calls the next patient, the first element in the queue is removed
+
+
+
+## Event driven behaviour
+
+The application follows an event driven model using WebSockets:
+
+- Clients send events such as "take number" and "call next"
+
+- The server listens for these events, updates the queue, and broadcasts changes to all connected clients
+
+This ensures that all interfaces stay synchronized in real time without page reloads.
+
+
+
+## Why this design
+
+- **Microservices:** seperating the system into small services keeps responsibilities clear and makes the system easier to maintain and extend
+
+- **API Gateway:** a single entry point simplifies client interaction and centralises request routing
+
+- **FIFO data structure:** provides predictable and fair handling of queue tickets
+
+- **WebSockets:** allow the server to push updates instantly to clients, enabling real-time communication without polling

@@ -6,6 +6,37 @@
   </head>
   <body>
     <h1><%= title %></h1>
-    <p>Welcome to <%= title %></p>
+
+    <p>Next patient to see Mr. Doctor</p>
+    <h2 id="nextNumber">None</h2>
+
+    <button id="callNextBtn">Call Next</button>
+
+    <p id="status"></p>
+  
+    <script>
+      const nextNumberEl = document.getElementById('nextNumber');
+      const callNextBtn = document.getElementById('callNextBtn');
+      const statusEl = document.getElementById('status');
+
+      const ws = new WebSocket("ws://localhost:8003");
+
+      ws.onmessage = (event) => {
+        const msg = JSON.parse(event.data);
+
+        if (msg.type === "queueUpdate") {
+          const nextNumber = msg.nextTicket ? msg.nextTicket.ticketNumber : null;
+          nextNumberEl.textContent = nextNumber ?? "None";
+          statusEl.textContent = "Queue length: " + msg.length;
+        }
+      };
+
+      callNextBtn.onclick = () => {
+        ws.send(JSON.stringify({
+          type: "callNext"
+        }));
+      };
+
+    </script>
   </body>
 </html>
